@@ -143,26 +143,28 @@ export class DeviceTypeComponent extends BaseClass {
   }
 
   async onGetDeviceType(page: number = 1) {
-    const [deviceTypeResponse, mappingResponse] = await Promise.all([
-      this.injector.get(ApiService).executeQuery<PaginatedDeviceTypeResponse>(GET_DEVICE_TYPES, {
-        pagination: {
-          page: page,
-          size: 20,
-          keyword: this.filterForm.value.keyword ?? '',
-        },
-      }),
-      this.injector.get(ApiService).executeQuery<any>(GET_NHANH_PRODUCT_MAPPINGS, {}),
-    ]);
-
-    // Build map modelId → mappings
-    const allMappings: NhanhProductMapping[] = mappingResponse?.nhanhProductMappings ?? [];
-    this.nhanhMappingByModelId = new Map<string, NhanhProductMapping[]>();
-    for (const mapping of allMappings) {
-      if (!mapping.isActive) continue;
-      const list = this.nhanhMappingByModelId.get(mapping.modelId) ?? [];
-      list.push(mapping);
-      this.nhanhMappingByModelId.set(mapping.modelId, list);
-    }
+    // TODO: Tạm tắt load nhanhProductMappings (badge Nhanh trong expanded row), chưa cần thiết ở giai đoạn này.
+    // const [deviceTypeResponse, mappingResponse] = await Promise.all([
+    //   this.injector.get(ApiService).executeQuery<PaginatedDeviceTypeResponse>(GET_DEVICE_TYPES, {
+    //     pagination: { page: page, size: 20, keyword: this.filterForm.value.keyword ?? '' },
+    //   }),
+    //   this.injector.get(ApiService).executeQuery<any>(GET_NHANH_PRODUCT_MAPPINGS, {}),
+    // ]);
+    // const allMappings: NhanhProductMapping[] = mappingResponse?.nhanhProductMappings ?? [];
+    // this.nhanhMappingByModelId = new Map<string, NhanhProductMapping[]>();
+    // for (const mapping of allMappings) {
+    //   if (!mapping.isActive) continue;
+    //   const list = this.nhanhMappingByModelId.get(mapping.modelId) ?? [];
+    //   list.push(mapping);
+    //   this.nhanhMappingByModelId.set(mapping.modelId, list);
+    // }
+    const deviceTypeResponse = await this.injector.get(ApiService).executeQuery<PaginatedDeviceTypeResponse>(GET_DEVICE_TYPES, {
+      pagination: {
+        page: page,
+        size: 20,
+        keyword: this.filterForm.value.keyword ?? '',
+      },
+    });
 
     this.dataSource = deviceTypeResponse?.deviceTypes?.data?.reduce((acc: any, item: any, index: number) => {
       acc.push({
@@ -366,7 +368,8 @@ export class DeviceTypeComponent extends BaseClass {
     this.dialog.closeAll();
     this.resetNhanhProductMapping();
     // Reload mappings để cập nhật badge trong expanded row
-    await this.reloadNhanhMappings();
+    // TODO: Tạm tắt reload mappings (badge Nhanh đang tắt)
+    // await this.reloadNhanhMappings();
   }
 
   onCancelNhanhProductMapping(): void {
